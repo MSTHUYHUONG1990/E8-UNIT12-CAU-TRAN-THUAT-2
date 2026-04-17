@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reported Questions - Tự luận</title>
+<style>
+body{font-family:Arial;background:#f1f5f9;margin:0}
+.container{max-width:1000px;margin:auto;padding:20px}
+.card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 6px 15px rgba(0,0,0,.1);margin-bottom:20px}
+h1{text-align:center;color:#0ea5e9}
+input,textarea,button{padding:10px;margin:5px 0;width:100%;border-radius:8px;border:1px solid #ccc}
+button{background:#0ea5e9;color:#fff;border:none}
+button:hover{background:#0284c7}
+.correct{color:green}
+.wrong{color:red}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Câu gián tiếp (Tự luận) - TA 8</h1>
+<div id="start" class="card">
+<input id="name" placeholder="Nhập họ tên">
+<input id="class" placeholder="Nhập lớp">
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+<div id="quiz" class="card" style="display:none"></div>
+<div id="result" class="card" style="display:none"></div>
+<div class="card">
+<h3>Bảng kết quả</h3>
+<table id="table"></table>
+<button onclick="clearData()">Xóa bảng</button>
+</div>
+</div>
+<script>
+const questions=[
+["She asked me: \"Are you really tired now?\"","she asked me if i was really tired then"],
+["He asked her: \"Do you like my new music?\"","he asked her if she liked his new music"],
+["Lan asked me: \"Where do you live with your family?\"","lan asked me where i lived with my family"],
+["Nam asked her: \"What are you doing in your room?\"","nam asked her what she was doing in her room"],
+["She asked him: \"Have you finished your homework today?\"","she asked him if he had finished his homework that day"],
+["They asked us: \"Will you come to our party tomorrow?\"","they asked us if we would come to their party the next day"],
+["He asked me: \"Can you swim in this river?\"","he asked me if i could swim in that river"],
+["She asked him: \"Where is your brother now?\"","she asked him where his brother was then"],
+["They asked me: \"Why are you late for our class today?\"","they asked me why i was late for their class that day"],
+["He asked her: \"Did you see my sister yesterday?\"","he asked her if she had seen his sister the day before"],
+["She asked me: \"Where have you been recently?\"","she asked me where i had been recently"],
+["Lan asked them: \"Are they coming to your house tonight?\"","lan asked them if they were coming to their house that night"],
+["Nam asked me: \"What will you do with your friends tomorrow?\"","nam asked me what i would do with my friends the next day"],
+["She asked him: \"Is this your book on the table?\"","she asked him if that was his book on the table"],
+["He asked me: \"Where did you go with your parents last week?\"","he asked me where i had gone with my parents the week before"],
+["They asked us: \"Can we start our project now?\"","they asked us if they could start their project then"],
+["She asked me: \"Why did you leave your bag here yesterday?\"","she asked me why i had left my bag there the day before"],
+["He asked them: \"Do they play football in your school?\"","he asked them if they played football in their school"],
+["Lan asked me: \"Where are you going with your brother now?\"","lan asked me where i was going with my brother then"],
+["Nam asked her: \"Have they finished their work yet?\"","nam asked her if they had finished their work yet"]
+];
+
+function startQuiz(){
+let name=document.getElementById("name").value;
+let cls=document.getElementById("class").value;
+if(!name||!cls){alert("Nhập đủ thông tin");return}
+document.getElementById("start").style.display="none";
+document.getElementById("quiz").style.display="block";
+renderQuiz();
+}
+
+function renderQuiz(){
+let html="";
+questions.forEach((q,i)=>{
+html+=`<p><b>${i+1}. ${q[0]}</b></p>`;
+html+=`<textarea id='q${i}' placeholder='Viết lại câu...'></textarea>`;
+});
+html+="<button onclick='submitQuiz()'>Nộp bài</button> <button onclick='location.reload()'>Làm lại</button>";
+document.getElementById("quiz").innerHTML=html;
+}
+
+function normalize(str){return str.trim().toLowerCase().replace(/\./g,"")}
+
+function submitQuiz(){
+let correct=0; let detail="";
+questions.forEach((q,i)=>{
+let user=document.getElementById("q"+i).value;
+if(normalize(user)==normalize(q[1])){
+correct++;
+detail+=`<p class='correct'>Câu ${i+1}: Đúng</p>`;
+}else{
+detail+=`<p class='wrong'>Câu ${i+1}: Sai<br>Đáp án: ${q[1]}</p>`;
+}
+});
+let score=(correct/20*10).toFixed(2);
+let res=`<h3>Kết quả</h3><p>Đúng: ${correct}/20</p><p>Điểm: ${score}</p>${detail}`;
+document.getElementById("result").innerHTML=res;
+document.getElementById("result").style.display="block";
+saveResult(correct,score);
+loadTable();
+}
+
+function saveResult(c,s){
+let data=JSON.parse(localStorage.getItem("essayQ8")||"[]");
+data.push({name:document.getElementById("name").value,class:document.getElementById("class").value,correct:c,score:s,time:new Date().toLocaleString()});
+localStorage.setItem("essayQ8",JSON.stringify(data));
+}
+
+function loadTable(){
+let data=JSON.parse(localStorage.getItem("essayQ8")||"[]");
+let html="<tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th></tr>";
+data.forEach((d,i)=>{
+html+=`<tr><td>${i+1}</td><td>${d.name}</td><td>${d.class}</td><td>${d.correct}</td><td>${d.score}</td><td>${d.time}</td></tr>`;
+});
+document.getElementById("table").innerHTML=html;
+}
+
+function clearData(){localStorage.removeItem("essayQ8");loadTable();}
+
+loadTable();
+</script>
+</body>
+</html>
